@@ -27,20 +27,12 @@
   .pillar h3 { font-size:0.95rem; font-weight:700; margin-bottom:0.4rem; }
   .pillar p { font-size:0.82rem; color:var(--muted); }
 
-  .pricing { display:grid; grid-template-columns: 1fr 1fr; gap:1.2rem; padding: 2rem 0 4rem; }
-  .price-card { border-radius: var(--radius); border:1px solid var(--line); padding:1.6rem; }
-  .price-card.featured { border-color:#26a4de; box-shadow: 0 12px 30px rgba(38,164,222,0.12); }
-  .price-card h3 { font-size:1.1rem; font-weight:800; }
-  .price-card .amount { font-family:'Bricolage Grotesque'; font-size:2rem; font-weight:800; margin: 0.6rem 0; }
-  .price-card .amount span { font-size:0.9rem; font-weight:600; color:var(--muted); }
-  .price-card ul { list-style:none; margin:1rem 0 1.4rem; font-size:0.85rem; color:var(--muted); }
-  .price-card li { padding: 0.3rem 0; }
 
   @media (max-width: 800px) {
-    .pillars, .pricing { grid-template-columns: 1fr 1fr; }
+    .pillars { grid-template-columns: 1fr 1fr; }
   }
   @media (max-width: 560px) {
-    .pillars, .pricing { grid-template-columns: 1fr; }
+    .pillars { grid-template-columns: 1fr; }
     .hero-actions { flex-direction:column; align-items:center; }
   }
 </style>
@@ -63,13 +55,11 @@
     <h1>Build <span class="blue">real-world skills</span> for <span class="green">teen success</span></h1>
     <p>SkillLoop is a structured digital learning platform helping teens develop the life skills school doesn't teach — from social confidence to daily independence.</p>
     <div class="hero-actions">
-      <a href="/signup.html" class="btn btn-primary">Start Free Trial</a>
-      <a href="#pricing" class="btn btn-secondary">See Pricing</a>
+      <a href="/signup.html" class="btn btn-primary">Get Started</a>
     </div>
     <div class="stats-row">
       <div class="stat"><div class="num">7.5M+</div><div class="lbl">Teens with IEPs in the US</div></div>
       <div class="stat"><div class="num">4</div><div class="lbl">Core skill modules</div></div>
-      <div class="stat"><div class="num">$50</div><div class="lbl">Per month, all-inclusive</div></div>
     </div>
   </section>
 
@@ -94,32 +84,6 @@
     </div>
   </section>
 
-  <section class="container" id="pricing">
-    <h2 class="text-center" style="font-size:1.7rem; font-weight:800; margin-bottom:0.4rem;">Simple, transparent pricing</h2>
-    <p class="text-center muted" style="margin-bottom:1rem;">Cancel anytime. No hidden fees.</p>
-    <div class="pricing">
-      <div class="price-card">
-        <h3>Standard</h3>
-        <div class="amount">$25<span>/month</span></div>
-        <ul>
-          <li>✓ Access to all four modules</li>
-          <li>✓ Limited depth per series</li>
-          <li>✓ Great for exploring SkillLoop</li>
-        </ul>
-        <a href="/signup.html" class="btn btn-secondary btn-block">Start Standard</a>
-      </div>
-      <div class="price-card featured">
-        <h3>Premium</h3>
-        <div class="amount">$50<span>/month</span></div>
-        <ul>
-          <li>✓ Full platform access, unlimited depth</li>
-          <li>✓ Progress dashboard for parents</li>
-          <li>✓ AI feedback on reflections and journals</li>
-        </ul>
-        <a href="/signup.html" class="btn btn-primary btn-block">Start Premium</a>
-      </div>
-    </div>
-  </section>
 </main>
 
 <footer class="container text-center muted" style="padding: 2rem 0; font-size:0.8rem;">

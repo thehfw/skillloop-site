@@ -201,12 +201,14 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
 /* ---------- Lesson cubes ---------- */
 .cube-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 0.8rem; }
 .cube {
-  aspect-ratio: 1; border-radius: 16px; border: 1.5px solid var(--line); background: #fff;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.3rem;
+  aspect-ratio: 0.85; border-radius: 16px; border: 1.5px solid var(--line); background: #fff;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.18rem;
   font-weight: 700; transition: transform 0.12s, border-color 0.12s, box-shadow 0.12s;
+  padding: 0.4rem 0.3rem;
 }
-.cube .cube-num { font-family: 'Bricolage Grotesque', sans-serif; font-size: 1.5rem; font-weight: 800; }
-.cube .cube-lbl { font-size: 0.68rem; color: var(--muted); font-weight: 700; }
+.cube .cube-num { font-family: 'Bricolage Grotesque', sans-serif; font-size: 1.3rem; font-weight: 800; }
+.cube .cube-topic { font-size: 0.66rem; font-weight: 800; color: var(--ink); text-align: center; line-height: 1.15; min-height: 1.7em; }
+.cube .cube-lbl { font-size: 0.62rem; color: var(--muted); font-weight: 700; }
 .cube.unlocked { border-color: var(--blue); }
 .cube.unlocked:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(38,164,222,0.16); }
 .cube.done { border-color: var(--green); background: #f2fbf3; }
@@ -259,30 +261,24 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
 }
 .toast.show { transform: translateY(0); opacity: 1; }
 
-/* ---------- Take a Breather ---------- */
-.breather-btn {
-  position: relative; display: block; width: 100%;
-  border-radius: 14px; padding: 2px; margin-top: 0.3rem;
-  background: transparent; z-index: 0; overflow: hidden; cursor: pointer;
+/* ---------- Take a Breather (dashboard card) ---------- */
+.breather-card {
+  width: 100%; min-height: 74px;
+  background: #fff; border-radius: 16px; border: 2px solid #26a4de;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0.9rem 1.1rem; text-align: center; cursor: pointer;
+  animation: breather-glow 6s ease-in-out infinite;
 }
-.breather-btn::before {
-  content: ''; position: absolute; inset: 0;
-  border-radius: 14px; padding: 2px;
-  background: conic-gradient(from 0deg,
-    #26a4de, #6b7de0, #c94098, #f0a52a, #fec41d, #a3d33e, #4ab851, #2fa5b8, #26a4de);
-  animation: breather-spin 9s linear infinite;
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-  z-index: 0;
+.breather-card-label {
+  font-weight: 800; font-size: 0.9rem; color: var(--ink); line-height: 1.35;
 }
-.breather-btn-inner {
-  position: relative; z-index: 1; background: #fff; border-radius: 12px;
-  padding: 0.6rem 0.7rem; text-align: center;
-  font-weight: 800; font-size: 0.76rem; color: var(--ink); line-height: 1.35;
+@keyframes breather-glow {
+  0%   { border-color: #26a4de; box-shadow: 0 0 12px 2px rgba(38,164,222,0.45); }
+  25%  { border-color: #c94098; box-shadow: 0 0 12px 2px rgba(201,64,152,0.45); }
+  50%  { border-color: #fec41d; box-shadow: 0 0 12px 2px rgba(254,196,29,0.45); }
+  75%  { border-color: #4ab851; box-shadow: 0 0 12px 2px rgba(74,184,81,0.45); }
+  100% { border-color: #26a4de; box-shadow: 0 0 12px 2px rgba(38,164,222,0.45); }
 }
-@keyframes breather-spin { to { transform: rotate(360deg); } }
 
 .breather-overlay {
   position: fixed; inset: 0; z-index: 150;
@@ -311,10 +307,48 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
 .breath-sun-group { transform-origin: center; transition: transform 3.6s ease-in-out; }
 
 @media (prefers-reduced-motion: reduce) {
-  .breather-btn::before { animation: none; }
+  .breather-card { animation: none; }
   .breath-sun-group { transition: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* ---------- IEP/504 upload drop zones ---------- */
+.iep-upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+@media (max-width: 620px) { .iep-upload-grid { grid-template-columns: 1fr; } }
+
+.iep-drop-zone {
+  border: 2px dashed var(--line); border-radius: 14px; padding: 1.4rem 1rem;
+  text-align: center; cursor: pointer; background: var(--track);
+  transition: border-color 0.15s, background 0.15s;
+}
+.iep-drop-zone:hover, .iep-drop-zone:focus-visible { border-color: var(--blue); background: #e8f6fb; }
+.iep-drop-zone.dragover { border-color: var(--blue); background: #e8f6fb; }
+.iep-drop-zone.has-file { border-color: var(--green); background: #f2fbf3; border-style: solid; }
+.iep-drop-icon { color: var(--faint); margin-bottom: 0.5rem; }
+.iep-drop-icon svg { width: 26px; height: 26px; margin: 0 auto; display: block; }
+.iep-drop-zone.has-file .iep-drop-icon { color: var(--green); }
+.iep-drop-label { font-weight: 800; font-size: 0.88rem; color: var(--ink); }
+.iep-drop-sub { font-size: 0.74rem; color: var(--muted); margin-top: 0.2rem; }
+.iep-drop-filename { font-size: 0.78rem; font-weight: 700; color: #256d31; margin-top: 0.5rem; word-break: break-all; }
+.iep-drop-status { font-size: 0.76rem; color: var(--muted); margin-top: 0.4rem; text-align: center; min-height: 1em; }
+.iep-drop-status.ok { color: #256d31; }
+.iep-drop-status.err { color: #9c2b2a; }
+
+/* ---------- Data consent popup ---------- */
+.consent-overlay {
+  position: fixed; inset: 0; z-index: 160;
+  background: rgba(22,35,58,0.6);
+  display: none; align-items: center; justify-content: center;
+  padding: 1.2rem;
+}
+.consent-card {
+  background: #fff; border-radius: 22px; max-width: 500px; width: 100%;
+  padding: 2rem 1.8rem; text-align: center;
+}
+.consent-logo { height: 48px; margin-bottom: 1rem; }
+.consent-title { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 1.25rem; margin-bottom: 0.7rem; }
+.consent-body { font-size: 0.87rem; color: var(--muted); line-height: 1.55; text-align: left; }
+.consent-sub { font-size: 0.78rem; color: var(--faint); margin-top: 0.8rem; text-align: left; }
 
 /* ---------- Get Help floating widget ---------- */
 .help-widget { position: fixed; bottom: 1.6rem; right: 1.6rem; z-index: 140; }

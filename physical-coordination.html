@@ -1011,7 +1011,7 @@
     const done = completedSet.has(key(selectedLesson, a));
     const card = document.getElementById('detail-card');
     card.style.display = 'block';
-    document.getElementById('detail-title').textContent = 'Lesson 1, Assignment ' + a + ' — ' + spec.title;
+    document.getElementById('detail-title').textContent = 'Lesson ' + selectedLesson + ', Assignment ' + a + ' — ' + spec.title;
     document.getElementById('video-iframe').src = 'https://www.youtube-nocookie.com/embed/' + spec.videoId;
     document.getElementById('completed-banner').classList.toggle('visible', done);
     document.getElementById('feedback-card').classList.remove('visible');
@@ -1226,6 +1226,17 @@
     document.getElementById('loading').style.display = 'none';
     document.getElementById('content').style.display = 'block';
     maybeShowIntro();
+
+    // Links from the dashboard path: ?lesson=3&assignment=2 opens that assignment
+    const params = new URLSearchParams(window.location.search);
+    const wantLesson = parseInt(params.get('lesson'), 10);
+    const wantAssignment = parseInt(params.get('assignment'), 10);
+    if (LESSONS_CONTENT[wantLesson]) {
+      selectedLesson = wantLesson;
+      renderLessons();
+      renderAssignments();
+      if (wantAssignment >= 1 && wantAssignment <= ASSIGNMENTS_PER_LESSON) openAssignment(wantAssignment);
+    }
   })();
 </script>
 </body>

@@ -4,84 +4,177 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dashboard — SkillLoop</title>
+<link rel="icon" href="/assets/skillloop-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/style.css">
 <style>
-  .dash-top { display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; flex-wrap:wrap; margin-bottom:1.3rem; }
-  .greeting h1 { font-size:1.45rem; font-weight:800; letter-spacing:-0.01em; }
-  .greeting p { color:var(--muted); font-size:0.87rem; margin-top:0.15rem; }
-  .dash-grid { display:grid; grid-template-columns: 300px 1fr; gap:1.1rem; align-items:start; }
-  @media (max-width: 1020px) { .dash-grid { grid-template-columns:1fr; } }
-  .modules-grid { display:grid; grid-template-columns:1fr 1fr; gap:0.9rem; }
-  @media (max-width: 680px) { .modules-grid { grid-template-columns:1fr; } }
-  .section-title { font-size:1rem; font-weight:800; margin: 1.6rem 0 0.8rem; }
-  .days-note { font-size:0.75rem; color:var(--muted); margin-top:0.7rem; line-height:1.5; }
-  .days-note strong { color:var(--ink); }
-  .loading-state { text-align:center; padding:3rem; color:var(--muted); }
+  :root { --blue-d:#1b84b6; --blue-l:#e4f4fc; --green-d:#37953d; --green-l:#e8f7e9; --yellow-d:#d99a00; --yellow-l:#fff6d9; --pink-d:#a12c78; --pink-l:#fbe9f4; --lock-d:#c5d0de; --sidebar-w:264px; }
+  body { font-family:'Nunito',system-ui,sans-serif; background:#fff; font-weight:600; }
+  h1,h2,h3,.wheel-pct,.consent-title,.breath-label,.help-panel-head strong { font-family:'Nunito',system-ui,sans-serif; font-weight:900; }
 
-  .daily-task-card { margin-bottom: 1.3rem; border-left: 5px solid var(--blue); }
-  .daily-task-label { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; color: var(--blue); margin-bottom: 0.5rem; }
-  .daily-task-text { font-size: 0.92rem; color: var(--ink); line-height: 1.55; margin-bottom: 0.9rem; }
-  .daily-task-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
-  .daily-task-next { font-size: 0.85rem; font-weight: 700; color: var(--muted); }
+  /* Buttons */
+  .btn { font-weight:900; font-size:.92rem; letter-spacing:.04em; text-transform:uppercase; border-radius:16px; padding:.85rem 1.6rem; transition:transform .08s, box-shadow .08s, filter .15s; }
+  .btn-primary, .btn-primary:hover { background:var(--blue); box-shadow:0 4px 0 var(--blue-d); transform:none; }
+  .btn-go, .btn-go:hover { background:#fff; color:var(--blue-d); box-shadow:0 5px 0 rgba(13,68,97,.35); font-size:1.05rem; padding:1rem 2.2rem; }
+  .btn-pink { background:var(--pink); color:#fff; box-shadow:0 4px 0 var(--pink-d); }
+  .btn:hover { filter:brightness(1.05); }
+  .btn:active { transform:translateY(4px); box-shadow:none; }
+
+  /* Sidebar */
+  .sidebar { border-right:2px solid var(--line); padding:1.3rem 1rem; }
+  .sidebar-logo img { height:70px; }
+  .side-section { margin-bottom:1rem; }
+  .side-label { font-weight:900; font-size:.7rem; color:var(--muted); }
+  .side-link { font-weight:800; font-size:.98rem; padding:.6rem .75rem; border-radius:14px; border:2px solid transparent; }
+  .side-link svg { width:22px; height:22px; flex-shrink:0; }
+  .side-link.active { background:var(--blue-l); color:var(--blue-d); border-color:#bfe4f5; }
+  .side-dot { width:14px; height:14px; margin:0 4px; }
+  .side-chip { color:var(--muted); font-weight:900; padding:.14rem .4rem; }
+  .side-link.locked { white-space:nowrap; font-size:.93rem; padding-right:.3rem; gap:.4rem; }
+  .side-small { display:flex; flex-wrap:wrap; gap:.2rem .9rem; padding:.7rem .75rem 0; border-top:2px solid var(--line); font-size:.8rem; font-weight:700; }
+  .side-small a, .side-small button { color:var(--muted); font-weight:700; padding:.2rem 0; }
+  .side-small button { color:var(--ink); font-weight:900; flex-basis:100%; text-align:left; font-size:.95rem; }
+  .side-small button:hover { text-decoration:underline; }
+
+  .app-main { padding:2rem clamp(1.5rem,3vw,3.5rem) 6rem; }
+  #content { max-width:1560px; margin:0 auto; }
+  .loading-state { text-align:center; padding:5rem 1rem; color:var(--muted); font-weight:800; }
+
+  /* Greeting + stats */
+  .dash-top { display:flex; align-items:center; justify-content:space-between; gap:1.2rem 2rem; flex-wrap:wrap; margin-bottom:1.5rem; }
+  .greeting h1 { font-size:clamp(1.7rem,2.5vw,2.4rem); line-height:1.15; }
+  .greeting p { color:var(--muted); font-size:1.05rem; }
+  .stats { display:flex; gap:.8rem; flex-wrap:wrap; }
+  .stat { display:flex; align-items:center; gap:.7rem; background:#fff; border:2px solid var(--line); border-radius:18px; box-shadow:0 4px 0 var(--line); padding:.6rem 1.1rem .6rem .8rem; }
+  .stat svg { width:32px; height:32px; }
+  .stat b { display:block; font-size:1.3rem; font-weight:900; line-height:1.1; }
+  .stat small { font-size:.8rem; color:var(--muted); font-weight:800; }
+
+  /* Today's lesson path */
+  .today { display:grid; grid-template-columns:minmax(290px,.8fr) 1.5fr; background:var(--blue); border-radius:28px; box-shadow:0 7px 0 var(--blue-d); overflow:hidden; margin-bottom:2rem; }
+  .today-info { padding:2.2rem 1rem 2.3rem 2.2rem; color:#fff; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; }
+  .today-tag { font-weight:900; font-size:.85rem; background:rgba(9,62,90,.38); border-radius:999px; padding:.35rem .9rem; margin-bottom:.9rem; }
+  .today h2 { font-size:clamp(1.6rem,2.3vw,2.2rem); line-height:1.15; }
+  .today p { font-size:1.05rem; font-weight:700; margin:.6rem 0 1.5rem; }
+  .path-box { background:var(--blue-l); margin:12px; border-radius:20px; display:flex; align-items:center; padding:4.6rem 2.2rem 2.4rem; min-height:300px; position:relative; }
+  .path { list-style:none; display:flex; justify-content:space-between; width:100%; position:relative; }
+  .path::before { content:''; position:absolute; left:8%; right:8%; top:44px; border-top:6px dotted #a9d5ea; }
+  .step { position:relative; width:20%; display:flex; flex-direction:column; align-items:center; text-align:center; }
+  .step:nth-child(even) { transform:translateY(-22px); }
+  .step:nth-child(odd) { transform:translateY(12px); }
+  .node { width:88px; height:88px; border-radius:50%; display:grid; place-items:center; color:#fff; background:var(--line); box-shadow:0 7px 0 var(--lock-d); font-weight:900; font-size:1.7rem; transition:transform .08s, box-shadow .08s; }
+  .node:hover { text-decoration:none; filter:brightness(1.04); }
+  .node:active { transform:translateY(6px); box-shadow:none; }
+  .node:focus-visible { border-radius:50%; outline-color:var(--ink); }
+  .node svg { width:40px; height:40px; }
+  .step.todo .node { background:#fff; color:var(--muted); }
+  .step.done .node { background:var(--green); box-shadow:0 7px 0 var(--green-d); }
+  .step.now .node { background:var(--yellow); box-shadow:0 7px 0 var(--yellow-d); color:#5c4600; outline:6px solid #fff; }
+  .step span.t { margin-top:1.1rem; font-size:.92rem; font-weight:800; line-height:1.25; color:var(--ink); max-width:9.5rem; }
+  .bubble { position:absolute; bottom:calc(100% + 16px); left:50%; transform:translateX(-50%); background:#fff; color:var(--yellow-ink); border:2px solid #cfe6f1; border-radius:12px; font-weight:900; font-size:.95rem; padding:.3rem .8rem; animation:bob 1.8s ease-in-out infinite; pointer-events:none; }
+  .bubble::after { content:''; position:absolute; top:100%; left:50%; margin-left:-7px; border:7px solid transparent; border-top-color:#fff; }
+  @keyframes bob { 50% { transform:translate(-50%,-5px); } }
+
+  /* Main grid */
+  .dash-grid { display:grid; grid-template-columns:1fr minmax(300px,360px); gap:2rem; align-items:start; }
+  .section-title { font-size:1.4rem; margin-bottom:.9rem; }
+  .modules-grid { display:grid; grid-template-columns:1fr 1fr; gap:1.1rem; margin-bottom:1.1rem; }
+  .mod { display:grid; grid-template-columns:auto 1fr; gap:0 1.1rem; align-items:center; border:2px solid var(--mb); background:var(--ml); border-radius:22px; padding:1.4rem; color:var(--ink); }
+  a.mod { box-shadow:0 5px 0 var(--mb); transition:transform .08s, box-shadow .08s; }
+  a.mod:hover { text-decoration:none; border-color:var(--mc); }
+  a.mod:active { transform:translateY(5px); box-shadow:none; }
+  .mod-ico { width:66px; height:66px; border-radius:50%; display:grid; place-items:center; background:var(--mc); color:var(--mi,#fff); box-shadow:0 5px 0 var(--md); }
+  .mod-ico svg { width:32px; height:32px; }
+  .mod h3 { font-size:1.2rem; line-height:1.2; }
+  .mod p { color:var(--muted); font-size:.95rem; }
+  .mod-foot { grid-column:1 / -1; margin-top:1.2rem; display:flex; align-items:center; gap:.9rem; font-weight:900; font-size:.9rem; white-space:nowrap; }
+  .bar { flex:1; height:16px; border-radius:999px; background:#fff; overflow:hidden; }
+  .bar i { display:block; height:100%; width:0; border-radius:999px; background:var(--mc); }
+  .mod.soon { background:#fff; border-color:var(--line); border-style:dashed; }
+  .mod.soon .mod-ico { background:var(--track); color:var(--faint); box-shadow:0 5px 0 var(--line); }
+  .mod.soon .mod-foot { color:var(--muted); }
+  .m-blue { --mc:var(--blue); --md:var(--blue-d); --ml:var(--blue-l); --mb:#bfe4f5; }
+  .m-yellow { --mc:var(--yellow); --md:var(--yellow-d); --ml:var(--yellow-l); --mb:#fde08a; --mi:#5c4600; }
+
+  .journal { display:flex; align-items:center; gap:1.1rem; background:var(--pink-l); border:2px solid #f0cfe4; border-radius:22px; padding:1.3rem 1.4rem; margin-bottom:2rem; }
+  .journal .mod-ico { --mc:var(--pink); --md:var(--pink-d); flex-shrink:0; }
+  .journal div.txt { flex:1; min-width:0; }
+  .journal h3 { font-size:1.2rem; } .journal p { color:var(--muted); }
+
+  .soon-row { display:grid; grid-template-columns:1fr 1fr; gap:1.1rem; }
+  .soon-card { border:2px dashed var(--line); border-radius:22px; padding:1.2rem 1.4rem; }
+  .soon-card h3 { font-size:1.1rem; } .soon-card p { color:var(--muted); font-size:.95rem; }
+
+  .rail { display:flex; flex-direction:column; gap:1.3rem; }
+  .panel { border:2px solid var(--line); border-radius:22px; box-shadow:0 5px 0 var(--line); padding:1.5rem; }
+  .panel h2 { font-size:1.2rem; text-align:center; margin-bottom:.8rem; }
+  .wheel-wrap { width:210px; } .wheel-pct { font-size:2.4rem; } .wheel-sub { font-size:.85rem; font-weight:800; }
+  .legend-item { font-size:.85rem; font-weight:800; }
+  .goal { border-top:2px solid var(--line); margin-top:1.3rem; padding-top:1.2rem; }
+  .goal-top { display:flex; justify-content:space-between; font-weight:900; margin-bottom:.5rem; }
+  .goal .bar { background:var(--track); --mc:var(--green); }
+  .goal p { color:var(--muted); font-size:.92rem; margin-top:.6rem; }
+  .breather-card { min-height:84px; border-radius:22px; border-width:3px; }
+  .breather-card-label { font-size:1.05rem; font-weight:900; }
+
+  .help-panel { width:320px; } .help-option { font-weight:800; }
+
+  @media (max-width:1240px) {
+    .today { grid-template-columns:1fr; } .today-info { padding:2rem 2rem .8rem; }
+    .dash-grid { grid-template-columns:1fr; }
+    .rail { display:grid; grid-template-columns:1fr 1fr; align-items:start; }
+  }
+  @media (max-width:860px) {
+    .sidebar { position:static; width:auto; flex-direction:row; align-items:center; gap:.3rem; overflow-x:auto; border-right:0; border-bottom:2px solid var(--line); padding:.6rem .8rem; }
+    .sidebar-logo { margin:0 .5rem 0 0; flex-shrink:0; } .sidebar-logo img { height:42px; }
+    .side-section { display:flex; margin:0; flex-shrink:0; } .side-label, .side-link.locked { display:none; }
+    .side-link { white-space:nowrap; }
+    .side-small { border:0; padding:0 .5rem; flex-wrap:nowrap; margin:0; white-space:nowrap; } .side-small button { flex-basis:auto; }
+    .app-main { margin-left:0; padding:1.3rem 1rem 6rem; }
+    .modules-grid, .soon-row, .rail { grid-template-columns:1fr; }
+    .stat { padding:.5rem .8rem .5rem .6rem; } .stat svg { width:26px; height:26px; }
+    .journal { flex-wrap:wrap; } .journal .txt { flex-basis:60%; } .journal .btn { width:100%; }
+    .today-info { padding:1.6rem 1.4rem .6rem; }
+    .path-box { padding:1.4rem 1rem 1.6rem; min-height:0; }
+    .path { flex-direction:column; gap:1rem; } .path::before { display:none; }
+    .step, .step:nth-child(n) { width:100%; flex-direction:row; gap:1rem; text-align:left; transform:none; }
+    .step.now { margin-top:.4rem; } .step:first-child.now { margin-top:0; }
+    .node { width:64px; height:64px; font-size:1.3rem; flex-shrink:0; } .node svg { width:30px; height:30px; }
+    .step span.t { margin:0; max-width:none; font-size:1.02rem; }
+    .bubble { display:none; }
+  }
 </style>
 </head>
-<body class="themed-bg">
+<body>
 
 <aside class="sidebar" aria-label="Main navigation">
-  <a href="/dashboard.html" class="sidebar-logo">
-    <img src="/assets/skillloop-logo.png" alt="SkillLoop">
-  </a>
+  <a href="/dashboard.html" class="sidebar-logo"><img src="/assets/skillloop-logo.png" alt="SkillLoop"></a>
 
   <div class="side-section">
-    <div class="side-label">Menu</div>
-    <a class="side-link active" href="/dashboard.html">Dashboard</a>
+    <a class="side-link active" href="/dashboard.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg> Dashboard</a>
+    <a class="side-link" href="/emotions-journal.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4a2 2 0 0 1 2-2h12v18H7a2 2 0 0 0-2 2z"/><path d="M12 13.500l-2.600-2.500a1.700 1.700 0 0 1 2.600-2.200 1.700 1.700 0 0 1 2.600 2.200z"/></svg> Emotions Journal</a>
   </div>
 
   <div class="side-section">
-    <div class="side-label">Modules</div>
-    <a class="side-link" href="/physical-coordination.html">
-      <span class="side-dot" style="background:#26a4de"></span> Physical Coordination
-    </a>
-    <span class="side-link locked"><span class="side-dot" style="background:#4ab851"></span> Independence <span class="side-chip">SOON</span></span>
-    <a class="side-link" href="/speech-social.html">
-      <span class="side-dot" style="background:#fec41d"></span> Speech &amp; Social
-    </a>
-    <span class="side-link locked"><span class="side-dot" style="background:#c94098"></span> Executive Function <span class="side-chip">SOON</span></span>
+    <div class="side-label">Skills</div>
+    <a class="side-link" href="/physical-coordination.html"><span class="side-dot" style="background:var(--blue)"></span> Physical Coordination</a>
+    <a class="side-link" href="/speech-social.html"><span class="side-dot" style="background:var(--yellow)"></span> Speech &amp; Social</a>
+    <span class="side-link locked"><span class="side-dot" style="background:var(--green)"></span> Independence <span class="side-chip">SOON</span></span>
+    <span class="side-link locked"><span class="side-dot" style="background:var(--pink)"></span> Executive Function <span class="side-chip">SOON</span></span>
   </div>
 
   <div class="side-section">
-    <div class="side-label">Coming Soon</div>
-    <span class="side-link locked">Avatar Shop <span class="side-chip">SOON</span></span>
-    <span class="side-link locked">Game Mode <span class="side-chip">SOON</span></span>
+    <div class="side-label">Care team</div>
+    <a class="side-link" href="/parent-dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0"/><path d="M16 4.800a3.500 3.500 0 0 1 0 6.400M18.500 14.500a6.500 6.500 0 0 1 3 5.500"/></svg> Parent Dashboard</a>
+    <a class="side-link" href="/therapist-mode.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="2.500"/><path d="M8 10l2 2 4-4M8 16h8"/></svg> Therapist Mode</a>
+    <a class="side-link" href="/parent-dashboard.html#request-meeting"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.500" width="18" height="16" rx="2.500"/><path d="M8 2.500v4M16 2.500v4M3 10h18"/></svg> Request Meeting</a>
   </div>
 
-  <div class="side-section">
-    <div class="side-label">Wellbeing</div>
-    <a class="side-link" href="/emotions-journal.html">
-      <span class="side-dot" style="background:#c94098"></span> Emotions Journal
-    </a>
-  </div>
-
-  <div class="side-section">
-    <div class="side-label">Legal</div>
-    <a class="side-link" href="/terms.html">Terms of Service</a>
-    <a class="side-link" href="/privacy.html">Privacy Policy</a>
-    <a class="side-link" href="/faq.html">FAQ</a>
-  </div>
-
-  <div class="side-section">
-    <div class="side-label">Care Team</div>
-    <a class="side-link" href="/parent-dashboard.html">Parent Dashboard</a>
-    <a class="side-link" href="/therapist-mode.html">Therapist Mode</a>
-    <a class="side-link" href="/parent-dashboard.html#request-meeting" style="color:var(--pink);">Request Meeting</a>
-  </div>
-
-  <div class="sidebar-bottom side-section">
-    <div style="display:flex; align-items:center; gap:0.4rem; padding:0 0.2rem;">
-      <button class="side-link" style="width:auto; padding-left:0.4rem; padding-right:0.4rem;" onclick="signOut()">Log Out</button>
-    </div>
+  <div class="sidebar-bottom side-small">
+    <button type="button" onclick="signOut()">Log out</button>
+    <a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><a href="/faq.html">FAQ</a>
   </div>
 </aside>
 
@@ -93,40 +186,67 @@
     <div class="dash-top">
       <div class="greeting">
         <h1 id="greeting">Welcome back</h1>
-        <p>Every module you finish closes another loop.</p>
+        <p id="greeting-sub">Ready for today's practice?</p>
       </div>
-      <div class="chip-row">
-        <div class="stat-chip">
-          <div class="num"><span class="star-glyph">&#9733;</span> <span id="stat-stars">0</span></div>
-          <div class="lbl">STARS</div>
-        </div>
-        <div class="stat-chip">
-          <div class="num" id="stat-streak">0</div>
-          <div class="lbl">DAY STREAK</div>
-        </div>
-        <div class="stat-chip">
-          <div class="num" id="stat-days">0</div>
-          <div class="lbl">ACTIVE DAYS</div>
-        </div>
+      <div class="stats">
+        <div class="stat"><svg viewBox="0 0 24 24" fill="#fec41d" stroke="#d99a00" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15 9 22 9.500 17 14.500 18.500 22 12 18 5.500 22 7 14.500 2 9.500 9 9"/></svg><div><b id="stat-stars">0</b><small>Stars</small></div></div>
+        <div class="stat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.500 1.500c.5 4 6.500 6.500 6.500 13a7 7 0 0 1-14 0c0-3 1.500-5 3-6.500.2 1.800 1 2.800 2 3.200 0-3.700.5-7 2.500-9.700z" fill="#c94098"/><path d="M12 12c.5 2 3 3 3 5.500a3 3 0 0 1-6 0c0-2 2-3 3-5.500z" fill="#fec41d"/></svg><div><b id="stat-streak">0</b><small>Day streak</small></div></div>
+        <div class="stat"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.500" y="4" width="19" height="18" rx="4" fill="#4ab851"/><rect x="5" y="9.500" width="14" height="10" rx="2" fill="#fff"/><path d="M8.500 14.300l2.300 2.300 4.500-4.600" fill="none" stroke="#37953d" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b id="stat-days">0</b><small>Active days</small></div></div>
       </div>
     </div>
 
-    <div class="card daily-task-card" id="daily-task-card" style="display:none;">
-      <div class="daily-task-label">TODAY'S STARTING POINT</div>
-      <p class="daily-task-text" id="daily-task-text"></p>
-      <div class="daily-task-row">
-        <div>
-          <div class="daily-task-next" id="daily-task-next"></div>
-        </div>
-        <a class="btn btn-primary" id="daily-task-btn" href="/physical-coordination.html">Start Now</a>
+    <section class="today" aria-labelledby="today-title">
+      <div class="today-info">
+        <span class="today-tag" id="today-tag">Today's practice</span>
+        <h2 id="today-title"></h2>
+        <p id="today-text"></p>
+        <a class="btn btn-go" id="today-btn" href="/physical-coordination.html">Start</a>
       </div>
-    </div>
+      <div class="path-box"><ol class="path" id="today-path"></ol></div>
+    </section>
 
     <div class="dash-grid">
+      <div>
+        <h2 class="section-title">Your skills</h2>
+        <div class="modules-grid">
+          <a href="/physical-coordination.html" class="mod m-blue">
+            <span class="mod-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.500" r="2"/><path d="M4 9h16M12 9v6M8 21l4-6 4 6"/></svg></span>
+            <div><h3>Physical Coordination</h3><p>Balance, posture and body awareness</p></div>
+            <div class="mod-foot"><span class="bar"><i id="bar-physical"></i></span><span id="pc-count">0 done</span></div>
+          </a>
+          <a href="/speech-social.html" class="mod m-yellow">
+            <span class="mod-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 14a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+            <div><h3>Speech &amp; Social</h3><p>Conversation and social confidence</p></div>
+            <div class="mod-foot"><span class="bar"><i id="bar-social"></i></span><span id="ss-count">0 done</span></div>
+          </a>
+          <div class="mod soon">
+            <span class="mod-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></span>
+            <div><h3>Independence</h3><p>Cooking, budgeting and daily routines</p></div>
+            <div class="mod-foot">Coming soon</div>
+          </div>
+          <div class="mod soon">
+            <span class="mod-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="2.500"/><path d="M8 10l2 2 4-4M8 16h8"/></svg></span>
+            <div><h3>Executive Function</h3><p>Planning, focus and daily structure</p></div>
+            <div class="mod-foot">Coming soon</div>
+          </div>
+        </div>
 
-      <div style="display:flex; flex-direction:column; gap:1.1rem;">
-        <div class="card">
-          <h2 style="font-size:0.95rem; font-weight:800; text-align:center; margin-bottom:0.9rem;">Total Progress</h2>
+        <div class="journal">
+          <span class="mod-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4a2 2 0 0 1 2-2h12v18H7a2 2 0 0 0-2 2z"/><path d="M12 13.500l-2.600-2.500a1.700 1.700 0 0 1 2.600-2.200 1.700 1.700 0 0 1 2.600 2.200z"/></svg></span>
+          <div class="txt"><h3>Emotions Journal</h3><p>A place to vent, reflect, or get something off your chest.</p></div>
+          <a class="btn btn-pink" href="/emotions-journal.html">Open journal</a>
+        </div>
+
+        <h2 class="section-title">Coming soon</h2>
+        <div class="soon-row">
+          <div class="soon-card"><h3>Avatar Shop</h3><p>Spend your stars on outfits for your avatar. Every star you earn now is saved.</p></div>
+          <div class="soon-card"><h3>Game Mode</h3><p>Practice your skills in scenes with AI characters.</p></div>
+        </div>
+      </div>
+
+      <div class="rail">
+        <div class="panel">
+          <h2>Total progress</h2>
           <div class="wheel-wrap">
             <svg viewBox="0 0 220 220" role="img" aria-label="Overall progress across all four modules">
               <path class="wheel-track" d="M 116.14 22.21 A 88 88 0 0 1 197.79 103.86" fill="none" stroke-width="13" stroke-linecap="round"/>
@@ -149,78 +269,17 @@
             <span class="legend-item"><span class="legend-dot" style="background:#fec41d"></span>Social</span>
             <span class="legend-item"><span class="legend-dot" style="background:#c94098"></span>Executive</span>
           </div>
-          <p class="days-note"><strong id="days-remaining">16</strong> more active days this month keeps your monthly check-in on track.</p>
-        </div>
 
+          <div class="goal">
+            <div class="goal-top"><span>Active days</span><span><span id="goal-days">0</span> of 16</span></div>
+            <div class="bar"><i id="goal-bar"></i></div>
+            <p id="goal-text"></p>
+          </div>
+        </div>
         <button id="breather-btn" class="breather-card" type="button" aria-haspopup="dialog">
           <span class="breather-card-label">Overwhelmed?<br>Take a breather here</span>
         </button>
       </div>
-
-      <div>
-        <div class="modules-grid">
-          <a href="/physical-coordination.html" class="module-card" style="--mc:#26a4de;">
-            <div class="module-top">
-              <span class="module-name">Physical Coordination</span>
-              <span class="locked-badge" id="pc-count">0 done</span>
-            </div>
-            <div class="muted" style="font-size:0.78rem;">Balance, posture &amp; body awareness</div>
-            <div class="module-bar"><i id="bar-physical"></i></div>
-          </a>
-
-          <div class="module-card locked" style="--mc:#4ab851;">
-            <div class="module-top">
-              <span class="module-name">Independence Skills</span>
-              <span class="locked-badge">Coming soon</span>
-            </div>
-            <div class="muted" style="font-size:0.78rem;">Cooking, budgeting &amp; daily routines</div>
-            <div class="module-bar"><i id="bar-independence"></i></div>
-          </div>
-
-          <a href="/speech-social.html" class="module-card" style="--mc:#fec41d;">
-            <div class="module-top">
-              <span class="module-name">Speech &amp; Social</span>
-              <span class="locked-badge" id="ss-count">0 done</span>
-            </div>
-            <div class="muted" style="font-size:0.78rem;">Conversation &amp; social confidence</div>
-            <div class="module-bar"><i id="bar-social"></i></div>
-          </a>
-
-          <div class="module-card locked" style="--mc:#c94098;">
-            <div class="module-top">
-              <span class="module-name">Executive Function</span>
-              <span class="locked-badge">Coming soon</span>
-            </div>
-            <div class="muted" style="font-size:0.78rem;">Planning, focus &amp; daily structure</div>
-            <div class="module-bar"><i id="bar-executive"></i></div>
-          </div>
-        </div>
-
-        <a href="/emotions-journal.html" class="card" style="display:block; text-decoration:none; margin-bottom:1.4rem; background:linear-gradient(135deg, rgba(201,64,152,0.10), rgba(201,64,152,0.02)); border-color:#f0cfe4;">
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap;">
-            <div>
-              <div style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:1.05rem; color:#7a2960;">Emotions Journal</div>
-              <p class="muted" style="font-size:0.85rem; margin-top:0.25rem; color:#7a2960;">A private space to vent, reflect, or just get something off your chest.</p>
-            </div>
-            <span class="btn btn-primary" style="background:var(--pink);">Open Journal</span>
-          </div>
-        </a>
-
-        <h2 class="section-title">Coming Soon</h2>
-        <div class="coming-grid">
-          <div class="coming-card">
-            <span class="coming-tag">IN DEVELOPMENT</span>
-            <div class="coming-title"><span class="star-glyph">&#9733;</span> Avatar Economy</div>
-            <p class="muted" style="font-size:0.85rem;">Spend the stars you earn from completed lessons on outfits and accessories for your avatar. Every lesson finished = 1 star banked, ready for launch day.</p>
-          </div>
-          <div class="coming-card">
-            <span class="coming-tag">IN DEVELOPMENT</span>
-            <div class="coming-title">Game Mode</div>
-            <p class="muted" style="font-size:0.85rem;">Practice what you learn in interactive scenarios where your avatar interacts with AI characters, reinforcing skills from all four modules in a low-pressure setting.</p>
-          </div>
-        </div>
-      </div>
-
     </div>
   </div>
 </main>
@@ -425,12 +484,142 @@
     social_skills: 'arc-social',
     executive_function: 'arc-executive',
   };
-  const BAR_IDS = {
-    physical_coordination: 'bar-physical',
-    independence_skills: 'bar-independence',
-    social_skills: 'bar-social',
-    executive_function: 'bar-executive',
-  };
+  const BAR_IDS = { physical_coordination: 'bar-physical', social_skills: 'bar-social' };
+
+  // Live Physical Coordination lessons, in order. Add a row here when
+  // a new lesson goes live on physical-coordination.html.
+  const PC_LESSONS = [
+      {
+          "topic": "Balance & Stability",
+          "titles": [
+              "Standing Balance Basics",
+              "Core Stability Foundations",
+              "Coordinated Movement Patterns",
+              "Balance Under Movement",
+              "Full Sequence Review"
+          ]
+      },
+      {
+          "topic": "Core Strength",
+          "titles": [
+              "Plank Fundamentals",
+              "Seated Core Activation",
+              "Standing Core Control",
+              "Rotational Core Strength",
+              "Core Endurance Challenge"
+          ]
+      },
+      {
+          "topic": "Fine Motor Dexterity",
+          "titles": [
+              "Finger Isolation Basics",
+              "Pincer Grip Precision",
+              "In-Hand Manipulation",
+              "Tool Control & Tracing",
+              "Fine Motor Speed Challenge"
+          ]
+      },
+      {
+          "topic": "Grip Strength",
+          "titles": [
+              "Power Grip Fundamentals",
+              "Sustained Grip Endurance",
+              "Pinch Strength Training",
+              "Grip Under Movement",
+              "Grip Strength Review"
+          ]
+      },
+      {
+          "topic": "Posture & Alignment",
+          "titles": [
+              "Standing Posture Basics",
+              "Seated Alignment Awareness",
+              "Spinal Alignment Cues",
+              "Posture During Movement",
+              "Full Posture Integration"
+          ]
+      },
+      {
+          "topic": "Hand-Eye Coordination",
+          "titles": [
+              "Visual Tracking Basics",
+              "Catch & Target Practice",
+              "Reaction Aim Drills",
+              "Coordinated Reach & Grasp",
+              "Hand-Eye Challenge Review"
+          ]
+      },
+      {
+          "topic": "Bilateral Coordination",
+          "titles": [
+              "Two-Hand Basics",
+              "Cross-Midline Movement",
+              "Symmetrical Coordination",
+              "Asymmetrical Hand Use",
+              "Bilateral Integration Review"
+          ]
+      }
+  ];
+  // Intake question -> the lesson that works on it
+  const INTAKE_LESSON = { pc_balance: 1, pc_trip: 1, pc_hand: 3, pc_sport: 6 };
+
+  const CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="5 12.5 10 17.5 19 7"/></svg>';
+  const STAR_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15 9 22 9.500 17 14.500 18.500 22 12 18 5.500 22 7 14.500 2 9.500 9 9"/></svg>';
+
+  // Lowest average intake answer = the area to start with
+  function recommendedLesson(answers) {
+    const sums = {}, counts = {};
+    Object.entries(answers || {}).forEach(([id, val]) => {
+      const lesson = INTAKE_LESSON[id];
+      if (lesson && typeof val?.choiceIndex === 'number') {
+        sums[lesson] = (sums[lesson] || 0) + val.choiceIndex;
+        counts[lesson] = (counts[lesson] || 0) + 1;
+      }
+    });
+    let best = 1, low = Infinity;
+    Object.keys(sums).forEach(l => {
+      const avg = sums[l] / counts[l];
+      if (avg < low) { low = avg; best = Number(l); }
+    });
+    return best;
+  }
+
+  function renderToday(answers, rows) {
+    const done = new Set(rows.filter(r => r.module === 'physical_coordination').map(r => r.series_index + '-' + r.lesson_index));
+    const nextIn = l => [1, 2, 3, 4, 5].find(a => !done.has(l + '-' + a));
+    const start = recommendedLesson(answers);
+    const order = [start, ...PC_LESSONS.map((_, i) => i + 1).filter(l => l !== start)];
+    const lesson = order.find(l => nextIn(l)) || start;
+    const next = nextIn(lesson);
+    const spec = PC_LESSONS[lesson - 1];
+    const link = a => '/physical-coordination.html?lesson=' + lesson + '&assignment=' + a;
+
+    const text = document.getElementById('today-text');
+    const btn = document.getElementById('today-btn');
+    document.getElementById('today-title').textContent = spec.topic;
+    if (next) {
+      text.textContent = next === 1 && lesson === start
+        ? 'Picked for you from your intake answers. First up: ' + spec.titles[0] + '.'
+        : 'Next up: ' + spec.titles[next - 1] + '.';
+      btn.textContent = next === 1 ? 'Start' : 'Keep going';
+      btn.href = link(next);
+    } else {
+      document.getElementById('today-tag').textContent = 'All caught up';
+      text.textContent = 'You finished every Physical Coordination lesson that is out so far. Try Speech & Social next.';
+      btn.textContent = 'Go to Speech & Social';
+      btn.href = '/speech-social.html';
+    }
+
+    document.getElementById('today-path').innerHTML = spec.titles.map((t, i) => {
+      const a = i + 1;
+      const state = done.has(lesson + '-' + a) ? 'done' : a === next ? 'now' : 'todo';
+      const inner = state === 'done' ? CHECK_SVG : state === 'now' ? STAR_SVG : a;
+      const label = t + (state === 'done' ? ' (complete)' : state === 'now' ? ' (next)' : '');
+      return `<li class="step ${state}">${state === 'now' ? '<span class="bubble" aria-hidden="true">START</span>' : ''}
+        <a class="node" href="${link(a).replace('&', '&amp;')}" aria-label="${label.replace('&', '&amp;')}">${inner}</a>
+        <span class="t" aria-hidden="true">${t.replace('&', '&amp;')}</span></li>`;
+    }).join('');
+  }
 
   (async function init() {
     const user = await requireAuth();
@@ -438,7 +627,7 @@
 
     // First-time users must complete onboarding before the dashboard
     const { data: ob } = await window.supabaseClient
-      .from('onboarding_responses').select('user_id').eq('user_id', user.id).maybeSingle();
+      .from('onboarding_responses').select('user_id, answers').eq('user_id', user.id).maybeSingle();
     if (!ob) { window.location.href = '/onboarding.html'; return; }
 
     // Show the data consent overlay once, right after onboarding, before first dashboard view
@@ -449,64 +638,6 @@
     }
 
     await logEvent(user.id, 'login');
-
-    // ---------- Daily Task: personalized starting point from onboarding answers ----------
-    (async function computeDailyTask() {
-      const LESSON_1_TITLES = [
-        'Standing Balance Basics', 'Core Stability Foundations', 'Coordinated Movement Patterns',
-        'Balance Under Movement', 'Full Sequence Review',
-      ];
-      const PC_AREA_MAP = {
-        pc_balance: 'Balance & Stability', pc_trip: 'Balance & Stability',
-        pc_hand: 'Fine Motor Dexterity & Grip', pc_sport: 'Hand-Eye Coordination',
-      };
-
-      const { data: obFull } = await window.supabaseClient
-        .from('onboarding_responses').select('answers').eq('user_id', user.id).maybeSingle();
-
-      let weakestArea = 'Balance & Stability';
-      if (obFull?.answers) {
-        const sums = {}, counts = {};
-        Object.entries(obFull.answers).forEach(([id, val]) => {
-          const area = PC_AREA_MAP[id];
-          if (area && typeof val.choiceIndex === 'number') {
-            sums[area] = (sums[area] || 0) + val.choiceIndex;
-            counts[area] = (counts[area] || 0) + 1;
-          }
-        });
-        let lowestAvg = Infinity;
-        Object.keys(sums).forEach(area => {
-          const avg = sums[area] / counts[area];
-          if (avg < lowestAvg) { lowestAvg = avg; weakestArea = area; }
-        });
-      }
-
-      const { data: pcRows } = await window.supabaseClient
-        .from('module_progress').select('lesson_index')
-        .eq('user_id', user.id).eq('module', 'physical_coordination').eq('series_index', 1);
-      const doneAssignments = new Set((pcRows || []).map(r => r.lesson_index));
-      const nextAssignment = [1, 2, 3, 4, 5].find(n => !doneAssignments.has(n));
-
-      const textEl = document.getElementById('daily-task-text');
-      const nextEl = document.getElementById('daily-task-next');
-      const btnEl = document.getElementById('daily-task-btn');
-
-      if (weakestArea === 'Balance & Stability') {
-        textEl.textContent = "Your intake suggests balance is a great place to focus first — that's exactly where we're starting you.";
-      } else {
-        textEl.textContent = `Your intake flagged ${weakestArea} as an area to build on. That topic is coming soon — for now, we're starting you with Balance & Stability, our first live topic.`;
-      }
-
-      if (nextAssignment) {
-        nextEl.textContent = `Next up: Assignment ${nextAssignment} — ${LESSON_1_TITLES[nextAssignment - 1]}`;
-        btnEl.textContent = 'Start Now';
-      } else {
-        nextEl.textContent = "You've completed every live assignment in Balance & Stability! More topics unlock soon.";
-        btnEl.textContent = 'Review Lesson 1';
-      }
-
-      document.getElementById('daily-task-card').style.display = 'block';
-    })();
 
     const fullName = user.user_metadata?.full_name || '';
     const hour = new Date().getHours();
@@ -522,12 +653,18 @@
     // Active days + streak
     const activeDays = await getActiveDaysThisMonth(user.id);
     document.getElementById('stat-days').textContent = activeDays;
-    document.getElementById('days-remaining').textContent = Math.max(0, 16 - activeDays);
+    const daysLeft = Math.max(0, 16 - activeDays);
+    document.getElementById('goal-days').textContent = activeDays;
+    document.getElementById('goal-bar').style.width = Math.min(100, activeDays / 16 * 100) + '%';
+    document.getElementById('goal-text').textContent = daysLeft
+      ? daysLeft + ' more active day' + (daysLeft === 1 ? '' : 's') + ' to reach your 30-day goal.'
+      : 'You reached your 30-day goal. Nice work.';
     document.getElementById('stat-streak').textContent = await getStreak(user.id);
 
     // Per-module progress — real rows only; wheel stays blank at zero
     const { data: rows } = await window.supabaseClient
-      .from('module_progress').select('module').eq('user_id', user.id);
+      .from('module_progress').select('module, series_index, lesson_index').eq('user_id', user.id);
+    renderToday(ob.answers, rows || []);
     const counts = {};
     (rows || []).forEach(r => { counts[r.module] = (counts[r.module] || 0) + 1; });
 
@@ -538,6 +675,7 @@
       doneSum += done; totalSum += total;
       const frac = Math.min(1, done / total);
       document.getElementById(ARC_IDS[mod]).setAttribute('stroke-dasharray', (frac * 100) + ' 100');
+      document.getElementById(ARC_IDS[mod]).style.opacity = frac ? 1 : 0; // no stray dot at zero
       const bar = document.getElementById(BAR_IDS[mod]);
       if (bar) bar.style.width = (frac * 100) + '%';
     });
